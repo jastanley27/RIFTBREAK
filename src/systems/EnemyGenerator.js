@@ -10,7 +10,7 @@ export class EnemyGenerator {
     enemy.damage = 10; enemy.speed = 80 + wave * 5; enemy.scoreValue = 10;
     enemy.modifiers = Math.random() < 0.3 ? [Phaser.Math.RND.pick(Object.values(ABILITY_MODIFIERS))] : [];
     enemy.shield = enemy.modifiers.includes('shielded') ? Math.floor(enemy.maxHealth * 0.5) : 0;
-    enemy.body.setSize(40, 50);
+    enemy.body.setSize(48, 56);
     this.drawEnemy(enemy);
     enemy.setVelocityX(-enemy.speed);
     return enemy;
@@ -19,9 +19,33 @@ export class EnemyGenerator {
     const key = `enemy_${sprite.enemyType}`;
     if (!this.scene.textures.exists(key)) {
       const g = this.scene.add.graphics();
-      g.fillStyle(0x7B2CBF); g.fillRect(6, 5, 28, 40);
-      g.fillStyle(0xFF5C00); g.fillCircle(20, 12, 6);
-      g.generateTexture(key, 40, 50); g.destroy();
+      const type = sprite.enemyType;
+      if (type === 'infantry') {
+        g.fillStyle(0x4A1A7A); g.fillRoundedRect(8, 8, 32, 48, 6);
+        g.fillStyle(0x7B2CBF); g.fillRoundedRect(12, 12, 24, 36, 4);
+        g.fillStyle(0xFF5C00); g.fillCircle(24, 22, 7);
+        g.fillStyle(0xFFAA00); g.fillCircle(24, 22, 3);
+        g.lineStyle(2, 0x00D4FF, 0.6); g.strokeRoundedRect(10, 10, 28, 44, 5);
+      } else if (type === 'skirmisher') {
+        g.fillStyle(0x5A2080); g.fillTriangle(24, 6, 8, 48, 40, 48);
+        g.fillStyle(0x7B2CBF); g.fillTriangle(24, 14, 14, 44, 34, 44);
+        g.fillStyle(0xFF5C00); g.fillCircle(24, 28, 5);
+        g.lineStyle(1.5, 0x39FF14, 0.5); g.strokeTriangle(24, 6, 8, 48, 40, 48);
+      } else if (type === 'armored') {
+        g.fillStyle(0x3A1560); g.fillRoundedRect(4, 10, 40, 42, 8);
+        g.fillStyle(0x6A28A0); g.fillRoundedRect(8, 14, 32, 34, 6);
+        g.fillStyle(0xFF5C00); g.fillRect(14, 20, 20, 8);
+        g.fillStyle(0xB8C0CC); g.fillRect(6, 16, 6, 28); g.fillRect(36, 16, 6, 28);
+        g.lineStyle(2, 0x00D4FF, 0.4); g.strokeRoundedRect(4, 10, 40, 42, 8);
+      } else {
+        g.fillStyle(0x4A1A7A); g.fillEllipse(24, 28, 44, 20);
+        g.fillStyle(0x7B2CBF); g.fillEllipse(24, 26, 28, 12);
+        g.fillStyle(0xFF5C00); g.fillCircle(24, 26, 5);
+        g.fillStyle(0x5A2080, 0.8); g.fillTriangle(4, 26, 16, 14, 16, 38);
+        g.fillTriangle(44, 26, 32, 14, 32, 38);
+        g.lineStyle(1.5, 0x00D4FF, 0.5); g.strokeEllipse(24, 28, 44, 20);
+      }
+      g.generateTexture(key, 48, 56); g.destroy();
     }
     sprite.setTexture(key);
   }

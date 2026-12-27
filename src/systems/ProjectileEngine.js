@@ -3,7 +3,7 @@ export class ProjectileEngine {
   fire(config) {
     const { x, y, angle, speed = 650, flags = {}, damage = 20, pierceCount = 0, lifetime = 1800, homing = false, homingStrength = 0 } = config;
     let proj = this.pool.pop();
-    if (!proj) { proj = this.scene.physics.add.sprite(x, y, null); proj.body.setSize(14, 6); this.group.add(proj); }
+    if (!proj) { proj = this.scene.physics.add.sprite(x, y, null); proj.body.setSize(28, 10); this.group.add(proj); }
     proj.setActive(true).setVisible(true).setPosition(x, y);
     proj.flags = { ...flags }; proj.damage = damage; proj.pierceRemaining = pierceCount;
     proj.lifetime = lifetime; proj.born = this.scene.time.now; proj.homing = homing;
@@ -11,8 +11,13 @@ export class ProjectileEngine {
     const key = flags.pierceShield ? 'proj_pierce' : flags.slow ? 'proj_cryo' : flags.splash ? 'proj_burst' : 'proj_plasma';
     if (!this.scene.textures.exists(key)) {
       const g = this.scene.add.graphics();
-      g.fillStyle(flags.pierceShield ? 0xB8C0CC : flags.slow ? 0x00FFFF : flags.splash ? 0xFF5C00 : 0x00D4FF);
-      g.fillRect(0, 0, 16, 6); g.generateTexture(key, 16, 6); g.destroy();
+      const color = flags.pierceShield ? 0xB8C0CC : flags.slow ? 0x00FFFF : flags.splash ? 0xFF5C00 : 0x00D4FF;
+      const glow = flags.pierceShield ? 0xFFFFFF : flags.slow ? 0xAAFFFF : flags.splash ? 0xFFAA44 : 0x66EEFF;
+      g.fillStyle(color, 0.3); g.fillRoundedRect(-2, -1, 32, 12, 4);
+      g.fillStyle(color); g.fillRoundedRect(0, 1, 26, 8, 3);
+      g.fillStyle(glow); g.fillRoundedRect(2, 2, 18, 6, 2);
+      g.fillStyle(0xFFFFFF); g.fillCircle(24, 5, 3);
+      g.generateTexture(key, 32, 12); g.destroy();
     }
     proj.setTexture(key);
     proj.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);

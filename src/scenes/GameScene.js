@@ -24,13 +24,10 @@ export default class GameScene extends Phaser.Scene {
   }
   create() {
     this.cameras.main.setBackgroundColor(this.dimension.bg);
-    this.add.rectangle(0, 0, 1280, 720, this.dimension.bg).setOrigin(0);
-    this.player = this.physics.add.sprite(200, 500, null);
-    this.player.body.setSize(48, 64);
-    const g = this.add.graphics();
-    g.fillStyle(0xB8C0CC); g.fillRect(-20, -30, 40, 60);
-    g.fillStyle(0x00D4FF); g.fillRect(-15, -25, 30, 10);
-    g.generateTexture('player', 48, 64); g.destroy();
+    this.drawBackground();
+    this.player = this.physics.add.sprite(220, 480, null);
+    this.player.body.setSize(64, 48);
+    this.drawPlayer();
     this.player.setTexture('player').setCollideWorldBounds(true);
     this.physics.world.setBounds(0, 0, 1280, 720);
     this.enemies = this.physics.add.group();
@@ -61,14 +58,38 @@ export default class GameScene extends Phaser.Scene {
     this.spawnWave();
     this.physics.add.overlap(this.projectiles, this.enemies, this.hitEnemy, null, this);
     this.physics.add.overlap(this.player, this.enemies, this.playerHit, null, this);
-    this.dimText = this.add.text(640, 20, this.dimension.name, { font: '20px monospace', color: '#FFFFFF' }).setOrigin(0.5);
-    this.waveText = this.add.text(20, 20, `WAVE ${this.wave}`, { font: '24px monospace', color: '#00D4FF' });
-    this.scoreText = this.add.text(20, 50, `ENERGY: ${this.score}`, { font: '20px monospace', color: '#FF5C00' });
-    this.weaponText = this.add.text(20, 80, 'WEAPON: PLASMA', { font: '18px monospace', color: '#B8C0CC' });
-    this.pauseText = this.add.text(640, 360, 'PAUSED', { font: '48px monospace', color: '#00D4FF' }).setOrigin(0.5).setVisible(false);
-    const endBtn = this.add.text(1180, 30, 'END RUN', { font: '16px monospace', color: '#FF5C00', backgroundColor: '#1A2332', padding: { x: 8, y: 4 } }).setOrigin(1, 0).setInteractive();
+    this.dimText = this.add.text(640, 24, this.dimension.name, { font: 'bold 22px Arial', color: '#FFFFFF', stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5);
+    this.waveText = this.add.text(24, 24, `WAVE ${this.wave}`, { font: 'bold 26px Arial', color: '#00D4FF', stroke: '#000000', strokeThickness: 3 });
+    this.scoreText = this.add.text(24, 58, `ENERGY: ${this.score}`, { font: 'bold 22px Arial', color: '#FF5C00', stroke: '#000000', strokeThickness: 3 });
+    this.weaponText = this.add.text(24, 92, 'WEAPON: PLASMA', { font: 'bold 18px Arial', color: '#B8C0CC', stroke: '#000000', strokeThickness: 2 });
+    this.pauseText = this.add.text(640, 360, 'PAUSED', { font: 'bold 52px Arial', color: '#00D4FF', stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setVisible(false);
+    const endBtn = this.add.text(1256, 24, 'END RUN', { font: 'bold 16px Arial', color: '#FF5C00', backgroundColor: '#1A2332', padding: { x: 10, y: 6 }, stroke: '#000000', strokeThickness: 1 }).setOrigin(1, 0).setInteractive();
     endBtn.on('pointerdown', () => this.endRun());
     this.time.addEvent({ delay: this.fireDelay, callback: this.autoFire, callbackScope: this, loop: true });
+  }
+  drawBackground() {
+    const bg = this.add.graphics();
+    bg.fillStyle(this.dimension.bg); bg.fillRect(0, 0, 1280, 720);
+    bg.lineStyle(1, this.dimension.accent || 0x00D4FF, 0.08);
+    for (let x = 0; x < 1280; x += 64) bg.lineBetween(x, 0, x, 720);
+    for (let y = 0; y < 720; y += 64) bg.lineBetween(0, y, 1280, y);
+    bg.fillStyle(0x000000, 0.4); bg.fillRect(0, 620, 1280, 100);
+    bg.lineStyle(2, this.dimension.accent || 0x00D4FF, 0.25); bg.lineBetween(0, 620, 1280, 620);
+    bg.generateTexture('bg_layer', 1280, 720); bg.destroy();
+    this.add.image(0, 0, 'bg_layer').setOrigin(0);
+  }
+  drawPlayer() {
+    const g = this.add.graphics();
+    g.fillStyle(0x1A2332); g.fillRoundedRect(-28, -18, 56, 36, 8);
+    g.fillStyle(0x2A3A4A); g.fillRoundedRect(-22, -14, 44, 28, 6);
+    g.fillStyle(0x3A4A5A); g.fillRoundedRect(-16, -10, 32, 20, 4);
+    g.fillStyle(0x00D4FF); g.fillRoundedRect(-10, -6, 20, 12, 3);
+    g.fillStyle(0x66EEFF); g.fillRoundedRect(-6, -4, 12, 8, 2);
+    g.fillStyle(0xFF5C00); g.fillCircle(-20, 0, 5); g.fillCircle(20, 0, 5);
+    g.fillStyle(0xFFAA44); g.fillCircle(-20, 0, 2); g.fillCircle(20, 0, 2);
+    g.fillStyle(0x00D4FF, 0.7); g.fillTriangle(28, -6, 28, 6, 38, 0);
+    g.lineStyle(2, 0x00D4FF, 0.6); g.strokeRoundedRect(-28, -18, 56, 36, 8);
+    g.generateTexture('player', 80, 48); g.destroy();
   }
   togglePause() { this.paused = !this.paused; this.pauseText.setVisible(this.paused); this.paused ? this.physics.pause() : this.physics.resume(); }
   cycleWeapon() { if (!this.paused) this.weaponText.setText(`WEAPON: ${this.weapons.cycle().toUpperCase()}`); }
@@ -89,7 +110,7 @@ export default class GameScene extends Phaser.Scene {
   autoFire() {
     if (this.paused) return;
     const target = this.getNearestEnemy();
-    if (target) this.weapons.fire(this.player.x + 30, this.player.y, target);
+    if (target) this.weapons.fire(this.player.x + 40, this.player.y, target);
   }
   getNearestEnemy() {
     if (this.boss && this.boss.sprite.active) return this.boss.sprite;
@@ -132,8 +153,8 @@ export default class GameScene extends Phaser.Scene {
     const choices = this.upgrades.getRandomUpgrades(3);
     const texts = [];
     choices.forEach((up, i) => {
-      const t = this.add.text(400 + i * 200, 340, `${up.name}\n${up.desc}`, {
-        font: '16px monospace', color: '#00D4FF', align: 'center', backgroundColor: '#0D1117', padding: { x: 8, y: 8 }
+      const t = this.add.text(320 + i * 320, 340, `${up.name}\n${up.desc}`, {
+        font: 'bold 18px Arial', color: '#00D4FF', align: 'center', backgroundColor: '#0D1117', padding: { x: 16, y: 12 }, stroke: '#000000', strokeThickness: 2
       }).setOrigin(0.5).setInteractive();
       t.on('pointerdown', () => {
         this.upgrades.apply(up);

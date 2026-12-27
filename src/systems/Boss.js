@@ -3,7 +3,7 @@ export class Boss {
   constructor(scene, x, y) {
     this.scene = scene;
     this.sprite = scene.physics.add.sprite(x, y, null);
-    this.sprite.body.setSize(90, 90);
+    this.sprite.body.setSize(110, 100);
     this.draw();
     this.health = 400;
     this.maxHealth = 400;
@@ -13,10 +13,15 @@ export class Boss {
   }
   draw() {
     const g = this.scene.add.graphics();
-    g.fillStyle(0x7B2CBF); g.fillRect(-40,-40,80,80);
-    g.fillStyle(0xFF5C00); g.fillRect(-20,-20,40,40);
-    g.fillStyle(0x00D4FF); g.fillCircle(0,0,12);
-    g.generateTexture('boss_m1',90,90); g.destroy();
+    g.fillStyle(0x2A0A50); g.fillRoundedRect(-50, -40, 100, 80, 12);
+    g.fillStyle(0x5A28A0); g.fillRoundedRect(-40, -30, 80, 60, 8);
+    g.fillStyle(0x7B2CBF); g.fillRoundedRect(-30, -22, 60, 44, 6);
+    g.fillStyle(0xFF5C00); g.fillCircle(0, 0, 16);
+    g.fillStyle(0xFFAA00); g.fillCircle(0, 0, 8);
+    g.fillStyle(0x00D4FF); g.fillCircle(-28, -8, 6); g.fillCircle(28, -8, 6);
+    g.fillStyle(0x00D4FF, 0.6); g.fillCircle(-28, -8, 3); g.fillCircle(28, -8, 3);
+    g.lineStyle(3, 0x00D4FF, 0.5); g.strokeRoundedRect(-50, -40, 100, 80, 12);
+    g.generateTexture('boss_m1', 110, 100); g.destroy();
     this.sprite.setTexture('boss_m1');
   }
   update(delta, player) {
