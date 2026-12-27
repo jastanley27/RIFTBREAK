@@ -26,7 +26,7 @@ export default class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.dimension.bg);
     this.drawBackground();
     this.player = this.physics.add.sprite(220, 480, null);
-    this.player.body.setSize(64, 48);
+    this.player.body.setSize(96, 64);
     this.drawPlayer();
     this.player.setTexture('player').setCollideWorldBounds(true);
     this.physics.world.setBounds(0, 0, 1280, 720);
@@ -80,16 +80,17 @@ export default class GameScene extends Phaser.Scene {
   }
   drawPlayer() {
     const g = this.add.graphics();
-    g.fillStyle(0x1A2332); g.fillRoundedRect(-28, -18, 56, 36, 8);
-    g.fillStyle(0x2A3A4A); g.fillRoundedRect(-22, -14, 44, 28, 6);
-    g.fillStyle(0x3A4A5A); g.fillRoundedRect(-16, -10, 32, 20, 4);
-    g.fillStyle(0x00D4FF); g.fillRoundedRect(-10, -6, 20, 12, 3);
-    g.fillStyle(0x66EEFF); g.fillRoundedRect(-6, -4, 12, 8, 2);
-    g.fillStyle(0xFF5C00); g.fillCircle(-20, 0, 5); g.fillCircle(20, 0, 5);
-    g.fillStyle(0xFFAA44); g.fillCircle(-20, 0, 2); g.fillCircle(20, 0, 2);
-    g.fillStyle(0x00D4FF, 0.7); g.fillTriangle(28, -6, 28, 6, 38, 0);
-    g.lineStyle(2, 0x00D4FF, 0.6); g.strokeRoundedRect(-28, -18, 56, 36, 8);
-    g.generateTexture('player', 80, 48); g.destroy();
+    // Draw in positive coordinates so texture generates correctly
+    g.fillStyle(0x1A2332); g.fillRoundedRect(8, 8, 80, 48, 10);
+    g.fillStyle(0x2A3A4A); g.fillRoundedRect(14, 12, 68, 40, 8);
+    g.fillStyle(0x3A4A5A); g.fillRoundedRect(20, 16, 56, 32, 6);
+    g.fillStyle(0x00D4FF); g.fillRoundedRect(28, 22, 40, 20, 4);
+    g.fillStyle(0x66EEFF); g.fillRoundedRect(36, 26, 24, 12, 3);
+    g.fillStyle(0xFF5C00); g.fillCircle(24, 32, 6); g.fillCircle(72, 32, 6);
+    g.fillStyle(0xFFAA44); g.fillCircle(24, 32, 3); g.fillCircle(72, 32, 3);
+    g.fillStyle(0x00D4FF, 0.8); g.fillTriangle(88, 20, 88, 44, 96, 32);
+    g.lineStyle(2, 0x00D4FF, 0.7); g.strokeRoundedRect(8, 8, 80, 48, 10);
+    g.generateTexture('player', 104, 64); g.destroy();
   }
   togglePause() { this.paused = !this.paused; this.pauseText.setVisible(this.paused); this.paused ? this.physics.pause() : this.physics.resume(); }
   cycleWeapon() { if (!this.paused) this.weaponText.setText(`WEAPON: ${this.weapons.cycle().toUpperCase()}`); }
@@ -110,7 +111,7 @@ export default class GameScene extends Phaser.Scene {
   autoFire() {
     if (this.paused) return;
     const target = this.getNearestEnemy();
-    if (target) this.weapons.fire(this.player.x + 40, this.player.y, target);
+    if (target) this.weapons.fire(this.player.x + 50, this.player.y, target);
   }
   getNearestEnemy() {
     if (this.boss && this.boss.sprite.active) return this.boss.sprite;
